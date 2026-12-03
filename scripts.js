@@ -311,12 +311,62 @@ function pintarCarrito() {
 
 function guardarBusquedaEnHistorial(textoBuscado) {
   // TODO
+      // Recuperamos el historial del sessionStorage
+    let historial = JSON.parse(
+        sessionStorage.getItem("historialBusquedas")
+    ) || [];
+
+    // Comprobamos si la búsqueda ya existe en el historial
+    if (!historial.includes(textoBuscado)) {
+
+        // Añadimos la nueva búsqueda al principio del array
+        historial.unshift(textoBuscado);
+    }
+
+    // Conservamos solamente las 5 últimas búsquedas
+    historial = historial.slice(0, 5);
+
+    // Guardamos el historial actualizado
+    sessionStorage.setItem(
+        "historialBusquedas",
+        JSON.stringify(historial)
+    );
+
+    // Actualizamos lo que se muestra en pantalla
+    pintarHistorial();
 }
 
 function pintarHistorial() {
-  // TODO: leer sessionStorage y rellenar #listaHistorial.
-}
 
+    // Recuperamos el historial del sessionStorage
+    let historial = JSON.parse(
+        sessionStorage.getItem("historialBusquedas")
+    ) || [];
+
+    // Obtenemos la lista donde mostraremos las búsquedas
+    const listaHistorial = document.getElementById("listaHistorial");
+
+    // Limpiamos la lista
+    listaHistorial.innerHTML = "";
+
+    // Comprobamos si hay búsquedas guardadas
+    if (historial.length === 0) {
+
+        listaHistorial.innerHTML = `
+            <li>Todavía no se ha buscado nada en esta sesión.</li>
+        `;
+
+    } else {
+
+        // Recorremos el historial y añadimos cada búsqueda
+        historial.forEach(function(busqueda) {
+
+            listaHistorial.innerHTML += `
+                <li>${busqueda}</li>
+            `;
+        });
+    }
+}
 // ============================================================
 // EJERCICIO 5 — Fechas de oferta (Date)
 // Para cada producto con descuento y fechaFinOferta:

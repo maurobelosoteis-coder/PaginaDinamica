@@ -61,56 +61,102 @@ const productos = [
 // ejercicio 5 sobre esta misma función.)
 // ============================================================
 
+
 function pintarCatalogo(listaProductos) {
-    //Obtenemos el contenedor donde mostraremos los productos
+
+    // Obtenemos el contenedor donde mostraremos los productos
     const contenedor = document.getElementById("contenedorProductos");
 
-    //Limpiamos el contenido anterior
+    // Limpiamos el contenido anterior
     contenedor.innerHTML = "";
 
-    //Recorremos todos los productos del array
+    // Obtenemos la fecha actual
+    let fechaActual = new Date();
+
+    // Eliminamos las horas para comparar solamente las fechas
+    fechaActual.setHours(0, 0, 0, 0);
+
+    // Recorremos todos los productos
     listaProductos.forEach(function(producto) {
 
-        //1. Convertimos el nombre: primera letra mayúscula y resto minúsculas
+        // 1. Convertimos el nombre: primera letra mayúscula y resto minúsculas
         let nombre = producto.nombre.charAt(0).toUpperCase() +
                      producto.nombre.slice(1).toLowerCase();
 
-        //2. Calculamos el precio final aplicando el descuento
+        // 2. Comprobamos si la oferta ha caducado
+        let ofertaCaducada = false;
+        let diasRestantes = 0;
+
+        if (producto.fechaFinOferta !== null) {
+
+            // Convertimos la fecha de fin de oferta en un objeto Date
+            let fechaFin = new Date(producto.fechaFinOferta + "T00:00:00");
+
+            // Comprobamos si la fecha actual es posterior a la fecha de fin
+            if (fechaActual > fechaFin) {
+
+                ofertaCaducada = true;
+
+            } else {
+
+                // Calculamos los milisegundos que quedan hasta que termine la oferta
+                let diferencia = fechaFin - fechaActual;
+
+                // Convertimos los milisegundos a días
+                diasRestantes = Math.ceil(diferencia / (1000 * 60 * 60 * 24));
+            }
+        }
+
+        // 3. Calculamos el precio final
         let precioFinal = producto.precio;
 
-        if (producto.descuento > 0) {
+        // Solo aplicamos el descuento si la oferta no ha caducado
+        if (producto.descuento > 0 && !ofertaCaducada) {
+
             precioFinal = producto.precio -
                           (producto.precio * producto.descuento / 100);
         }
 
-        //Redondeamos el precio a dos decimales
+        // Redondeamos el precio a dos decimales
         precioFinal = Math.round(precioFinal * 100) / 100;
 
-        //3. Comprobamos si la descripción supera los 60 caracteres
+        // 4. Recortamos la descripción si supera los 60 caracteres
         let descripcion = producto.descripcion;
 
         if (descripcion.length > 60) {
             descripcion = descripcion.slice(0, 60) + "...";
         }
 
-        //4. Mostramos el descuento solamente si existe
+        // 5. Creamos las etiquetas de descuento y caducidad
         let etiquetaDescuento = "";
+        let etiquetaCaducidad = "";
 
-        if (producto.descuento > 0) {
+        if (ofertaCaducada) {
+
+            etiquetaCaducidad = `
+                <p class="oferta-caducada">Oferta finalizada</p>
+            `;
+
+        } else if (producto.descuento > 0) {
+
             etiquetaDescuento = `
                 <span class="descuento">
                     -${producto.descuento}% dto
                 </span>
+                <p class="descuento">
+                    Quedan ${diasRestantes} día(s) de oferta
+                </p>
             `;
         }
 
-        //5. Creamos la tarjeta del producto
+        // 6. Creamos la tarjeta del producto
         contenedor.innerHTML += `
             <div class="tarjeta-producto">
                 <h3>${nombre}</h3>
                 <p>${descripcion}</p>
                 <p class="precio">${precioFinal.toFixed(2)} €</p>
                 ${etiquetaDescuento}
+                ${etiquetaCaducidad}
                 <button onclick="anadirAlCarrito(${producto.id})">
                     Añadir al carrito
                 </button>
@@ -119,6 +165,7 @@ function pintarCatalogo(listaProductos) {
 
     });
 }
+
 
 
 function mostrarTodosLosProductos() {

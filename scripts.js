@@ -189,20 +189,118 @@ function anadirAlCarrito(idProducto) {
   // TODO: leer carrito de localStorage (o [] si no existe),
   // añadir el producto o incrementar cantidad si ya estaba,
   // guardar de nuevo y repintar la tabla del carrito.
+    // Recuperamos el carrito del localStorage
+    let carrito = JSON.parse(localStorage.getItem("carritoTienda")) || [];
+
+    // Buscamos el producto en el array de productos
+    let producto = productos.find(function(p) {
+        return p.id === idProducto;
+    });
+
+    // Comprobamos si el producto ya está en el carrito
+    let productoCarrito = carrito.find(function(p) {
+        return p.id === idProducto;
+    });
+
+    if (productoCarrito) {
+
+        // Si ya existe, incrementamos su cantidad
+        productoCarrito.cantidad++;
+
+    } else {
+
+        // Si no existe, lo añadimos al carrito
+        carrito.push({
+            id: producto.id,
+            nombre: producto.nombre,
+            precio: producto.precio,
+            cantidad: 1
+        });
+    }
+
+    // Guardamos el carrito actualizado
+    localStorage.setItem("carritoTienda", JSON.stringify(carrito));
+
+    // Actualizamos la tabla del carrito
+    pintarCarrito();
 }
 
 function eliminarDelCarrito(idProducto) {
   // TODO
+    // Recuperamos el carrito del localStorage
+    let carrito = JSON.parse(localStorage.getItem("carritoTienda")) || [];
+
+    // Creamos un nuevo array sin el producto que queremos eliminar
+    carrito = carrito.filter(function(producto) {
+        return producto.id !== idProducto;
+    });
+
+    // Guardamos el carrito actualizado
+    localStorage.setItem("carritoTienda", JSON.stringify(carrito));
+
+    // Actualizamos la tabla
+    pintarCarrito();
+
 }
 
 function vaciarCarrito() {
   // TODO
+    // Eliminamos el contenido del carrito
+    localStorage.setItem("carritoTienda", JSON.stringify([]));
+
+    // Actualizamos la tabla
+    pintarCarrito();
 }
 
 function pintarCarrito() {
   // TODO: leer el carrito de localStorage y generar las filas
   // de #cuerpoCarrito, calculando el total con Math y mostrándolo
   // en #totalCarrito.
+    // Recuperamos el carrito del localStorage
+    let carrito = JSON.parse(localStorage.getItem("carritoTienda")) || [];
+
+    // Obtenemos el cuerpo de la tabla
+    const cuerpoCarrito = document.getElementById("cuerpoCarrito");
+
+    // Obtenemos el elemento donde mostraremos el total
+    const totalCarrito = document.getElementById("totalCarrito");
+
+    // Limpiamos la tabla antes de volver a pintarla
+    cuerpoCarrito.innerHTML = "";
+
+    // Variable para acumular el importe total
+    let total = 0;
+
+    // Recorremos los productos del carrito
+    carrito.forEach(function(producto) {
+
+        // Calculamos el subtotal de cada producto
+        let subtotal = producto.precio * producto.cantidad;
+
+        // Sumamos el subtotal al total
+        total += subtotal;
+
+        // Creamos una fila con los datos del producto
+        cuerpoCarrito.innerHTML += `
+            <tr>
+                <td>${producto.nombre}</td>
+                <td>${producto.precio.toFixed(2)} €</td>
+                <td>${producto.cantidad}</td>
+                <td>${subtotal.toFixed(2)} €</td>
+                <td>
+                    <button onclick="eliminarDelCarrito(${producto.id})">
+                        Eliminar
+                    </button>
+                </td>
+            </tr>
+        `;
+    });
+
+    // Redondeamos el importe total a dos decimales
+    total = Math.round(total * 100) / 100;
+
+    // Mostramos el importe total
+    totalCarrito.textContent = `Total: ${total.toFixed(2)} €`;
 }
 
 // ============================================================
